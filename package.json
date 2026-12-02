@@ -1,0 +1,25 @@
+{
+  "name": "@questly/oracle-mcp",
+  "version": "0.1.0",
+  "description": "MCP Server para consultar dados do Questly Oráculo via Claude Desktop",
+  "type": "module",
+  "bin": {
+    "oracle-mcp": "./build/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node build/index.js",
+    "dev": "tsc --watch"
+  },
+  "keywords": ["mcp", "questly", "oracle", "education"],
+  "author": "Questly",
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}

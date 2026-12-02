@@ -1,0 +1,52 @@
+import { z } from 'zod';
+import { oracleGet } from '../api-client.js';
+import { formatClassroomList, formatOverview, formatMembers } from '../formatters.js';
+import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+
+export function registerClassroomTools(server: McpServer) {
+  server.tool(
+    'list_classrooms',
+    'Lista as salas de aula do professor/gestor com nome, professor, período e status',
+    {},
+    async () => {
+      try {
+        const data = await oracleGet<{ items: Array<{ uuid: string; name: string; status: string; termLabel?: string; teacher?: { name: string } }> }>('/classrooms');
+        return { content: [{ type: 'text' as const, text: formatClassroomList(data.items) }] };
+      } catch (err) {
+        return { content: [{ type: 'text' as const, text: `Erro ao listar salas: ${err instanceof Error ? err.message : 'desconhecido'}` }], isError: true };
+      }
+    },
+  );
+
+  server.tool(
+    'classroom_overview',
+    'Mostra KPIs de uma sala: alunos ativos, sessões, questões, acurácia e taxa de conclusão',
+    { classroomUuid: z.string().describe('UUID da sala (use list_classrooms para descobrir)') },
+    async ({ classroomUuid }) => {
+      try {
+        const data = await oracleGet<{ activeMembers: number; totalSessions: number; totalQuestions: number; accuracy: number | null; completionRate: number | null }>(
+          `/classrooms/${classroomUuid}/analytics/overview`,
+        );
+        return { content: [{ type: 'text' as const, text: formatOverview(data) }] };
+      } catch (err) {
+        return { content: [{ type: 'text' as const, text: `Erro ao buscar overview: ${err instanceof Error ? err.message : 'desconhecido'}` }], isError: true };
+      }
+    },
+  );
+
+  server.tool(
+    'classroom_members',
+    'Mostra o desempenho de cada aluno da sala: sessões, questões, acurácia e última atividade',
+    { classroomUuid: z.string().describe('UUID da sala') },
+    async ({ classroomUuid }) => {
+      try {
+        const data = await oracleGet<{ items: Array<{ userUuid: string; displayName: string | null; sessions: number; questions: number; accuracy: number | null; lastActive: string | null }> }>(
+          `/classrooms/${classroomUuid}/analytics/members`,
+        );
+        return { content: [{ type: 'text' as const, text: formatMembers(data.items) }] };
+      } catch (err) {
+        return { content: [{ type: 'text' as const, text: `Erro ao buscar membros: ${err instanceof Error ? err.message : 'desconhecido'}` }], isError: true };
+      }
+    },
+  );
+}
