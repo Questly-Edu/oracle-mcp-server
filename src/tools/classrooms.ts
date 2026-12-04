@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { oracleGet } from '../api-client.js';
-import { formatClassroomList, formatOverview, formatMembers } from '../formatters.js';
+import { formatClassroomList, formatOverview, formatMembers, formatStudentProfile, formatMemberDetail } from '../formatters.js';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 
 export function registerClassroomTools(server: McpServer) {
@@ -46,6 +46,52 @@ export function registerClassroomTools(server: McpServer) {
         return { content: [{ type: 'text' as const, text: formatMembers(data.items) }] };
       } catch (err) {
         return { content: [{ type: 'text' as const, text: `Erro ao buscar membros: ${err instanceof Error ? err.message : 'desconhecido'}` }], isError: true };
+      }
+    },
+  );
+
+  server.tool(
+    'student_profile',
+    'Mostra o perfil completo de um aluno: KPIs, recomendações e taxonomia de desempenho',
+    {
+      classroomUuid: z.string().describe('UUID da sala'),
+      memberUuid: z.string().describe('UUID do membro/aluno'),
+    },
+    async ({ classroomUuid, memberUuid }) => {
+      try {
+        const data = await oracleGet<{
+          displayName: string | null;
+          email: string | null;
+          kpis: { sessions: number; questions: number; accuracy: number | null; streak: number };
+          recommendations: Array<{ contentType: string; note: string | null; status: string; progress: number }>;
+          taxonomy: Array<{ topicName: string; accuracy: number | null; questions: number }>;
+        }>(`/classrooms/${classroomUuid}/members/${memberUuid}/profile`);
+        return { content: [{ type: 'text' as const, text: formatStudentProfile(data) }] };
+      } catch (err) {
+        return { content: [{ type: 'text' as const, text: `Erro ao buscar perfil do aluno: ${err instanceof Error ? err.message : 'desconhecido'}` }], isError: true };
+      }
+    },
+  );
+
+  server.tool(
+    'member_detail',
+    'Mostra o detalhe analítico de um membro: sessões, questões, acurácia e histórico de sessões',
+    {
+      classroomUuid: z.string().describe('UUID da sala'),
+      memberUuid: z.string().describe('UUID do membro/aluno'),
+    },
+    async ({ classroomUuid, memberUuid }) => {
+      try {
+        const data = await oracleGet<{
+          displayName: string | null;
+          sessions: number;
+          questions: number;
+          accuracy: number | null;
+          sessionHistory: Array<{ date: string; duration: number; questions: number; accuracy: number | null }>;
+        }>(`/classrooms/${classroomUuid}/analytics/members/${memberUuid}`);
+        return { content: [{ type: 'text' as const, text: formatMemberDetail(data) }] };
+      } catch (err) {
+        return { content: [{ type: 'text' as const, text: `Erro ao buscar detalhe do membro: ${err instanceof Error ? err.message : 'desconhecido'}` }], isError: true };
       }
     },
   );

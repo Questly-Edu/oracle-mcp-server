@@ -33,3 +33,23 @@ export async function oracleGet<T>(path: string): Promise<T> {
   const json = (await res.json()) as ApiResponse<T>;
   return json.data;
 }
+
+export async function oraclePost<T>(path: string, body: unknown): Promise<T> {
+  const url = `${BASE_URL}/api/v1${path}`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${TOKEN}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(body),
+  });
+
+  if (!res.ok) {
+    const text = await res.text().catch(() => '');
+    throw new Error(`Oracle API ${res.status}: ${text.slice(0, 200)}`);
+  }
+
+  const json = (await res.json()) as ApiResponse<T>;
+  return json.data;
+}
