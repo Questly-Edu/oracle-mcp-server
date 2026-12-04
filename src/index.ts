@@ -24,15 +24,17 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { registerClassroomTools } from './tools/classrooms.js';
 import { registerAnalyticsTools } from './tools/analytics.js';
+import { registerInstitutionTools } from './tools/institutions.js';
 
 const server = new McpServer({
   name: 'questly-oracle',
-  version: '0.1.0',
+  version: '0.2.0',
 });
 
 // Register all tools
 registerClassroomTools(server);
 registerAnalyticsTools(server);
+registerInstitutionTools(server);
 
 // Start server via stdio
 const transport = new StdioServerTransport();

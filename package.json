@@ -1,5 +1,5 @@
 {
-  "name": "@questly/oracle-mcp",
+  "name": "questly-oracle-mcp",
   "version": "0.1.0",
   "description": "MCP Server para consultar dados do Questly Oráculo via Claude Desktop",
   "type": "module",
