@@ -6,7 +6,7 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 export function registerClassroomTools(server: McpServer) {
   server.tool(
     'list_classrooms',
-    'Lista as salas de aula do professor/gestor com nome, professor, período e status',
+    'Lista as salas de aula que o usuário tem acesso (já filtradas pelo RBAC). Prefira usar get_context que retorna perfil + salas juntos.',
     {},
     async () => {
       try {
@@ -20,8 +20,8 @@ export function registerClassroomTools(server: McpServer) {
 
   server.tool(
     'classroom_overview',
-    'Mostra KPIs de uma sala: alunos ativos, sessões, questões, acurácia e taxa de conclusão',
-    { classroomUuid: z.string().describe('UUID da sala (use list_classrooms para descobrir)') },
+    'Mostra KPIs de uma sala: alunos ativos, sessões, questões, acurácia e taxa de conclusão. Use o UUID retornado por get_context.',
+    { classroomUuid: z.string().describe('UUID da sala (retornado por get_context)') },
     async ({ classroomUuid }) => {
       try {
         const data = await oracleGet<{ activeMembers: number; totalSessions: number; totalQuestions: number; accuracy: number | null; completionRate: number | null }>(
